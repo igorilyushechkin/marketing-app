@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing — Клиенты</title>
+    <link rel="stylesheet" href="assets/css/font.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">Marketing</div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item"><span>📊</span> Дашборд</a>
+                <a href="campaigns.html" class="nav-item"><span>🎯</span> Кампании</a>
+                <a href="analytics.html" class="nav-item"><span>📈</span> Аналитика</a>
+                <a href="clients.html" class="nav-item active"><span>👥</span> Клиенты</a>
+                <a href="planner.html" class="nav-item"><span>📅</span> Планировщик</a>
+                <a href="reports.html" class="nav-item"><span>📑</span> Отчёты</a>
+                <a href="settings.html" class="nav-item"><span>⚙️</span> Настройки</a>
+            </nav>
+
+            <div style="padding: 0 24px; margin-top: auto;">
+                <div class="card" style="padding: 16px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 48px; height: 48px; background: #6366f1; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 26px;">
+    👤
+</div>
+                        <div id="user-name" style="font-weight: 600;">Пользователь</div>
+                    </div>
+                </div>
+                <button onclick="logout()" style="margin-top: 16px; width: 100%; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 12px; cursor: pointer;">
+                    Выйти из аккаунта
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <h1>Клиенты</h1>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="theme-toggle" id="themeToggle">🌙</div>
+                    <button onclick="newClient()" 
+                            style="padding: 12px 24px; background: var(--primary); color: white; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 8px;">
+                        <span>+</span> Новый клиент
+                    </button>
+                </div>
+            </header>
+
+            <input type="text" id="clientSearch" placeholder="Поиск по клиентам..." 
+                   style="width:100%; padding:14px; border:1px solid var(--border); border-radius:12px; margin-bottom:24px;">
+
+            <div id="clientsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px;">
+                <!-- JS заполняет -->
+            </div>
+        </main>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script>
+
+    function loadClients() {
+    const clients = JSON.parse(localStorage.getItem('clients') || '[]');
+    const container = document.getElementById('clientsList');
+    const searchTerm = document.getElementById('clientSearch').value.toLowerCase();
+
+    container.innerHTML = '';
+
+    const filtered = clients.filter(c => 
+        c.name.toLowerCase().includes(searchTerm) || 
+        c.company.toLowerCase().includes(searchTerm)
+    );
+
+    if (filtered.length === 0) {
+        container.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:60px; color:var(--text-light);">Клиенты не найдены</p>`;
+        return;
+    }
+
+    filtered.forEach(client => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h4>${client.name}</h4>
+                <select onchange="changeClientStatus(${client.id}, this.value)" 
+                        style="padding:6px 12px; border-radius:9999px; border:none; font-size:13px; background:${getStatusColor(client.status)}; color:white; cursor:pointer;">
+                    <option value="active" ${client.status==='active'?'selected':''}>Активен</option>
+                    <option value="inwork" ${client.status==='inwork'?'selected':''}>В работе</option>
+                    <option value="pause" ${client.status==='pause'?'selected':''}>На паузе</option>
+                    <option value="completed" ${client.status==='completed'?'selected':''}>Завершён</option>
+                </select>
+            </div>
+            <p style="margin:8px 0; color:var(--text-light);">${client.company}</p>
+            <p><strong>Бюджет:</strong> ${client.budget.toLocaleString('ru-RU')} ₽</p>
+            
+            ${client.notes ? `<p style="margin-top:8px; font-size:14px; color:var(--text-light);"><strong>Заметка:</strong> ${client.notes}</p>` : ''}
+            
+            <small style="color:var(--text-light);">Последний контакт: ${client.lastContact}</small>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function getStatusColor(status) {
+    switch(status) {
+        case 'active': return '#22c55e';
+        case 'inwork': return '#eab308';
+        case 'pause': return '#64748b';
+        case 'completed': return '#6366f1';
+        default: return '#64748b';
+    }
+}
+
+function changeClientStatus(id, newStatus) {
+    let clients = JSON.parse(localStorage.getItem('clients') || '[]');
+    const client = clients.find(c => c.id === id);
+    if (client) {
+        client.status = newStatus;
+        localStorage.setItem('clients', JSON.stringify(clients));
+        loadClients();
+        
+        if (typeof calculateAnalytics === 'function') calculateAnalytics();
+    }
+}
+
+    function getStatusColor(status) {
+        switch(status) {
+            case 'active': return '#22c55e';
+            case 'inwork': return '#eab308';
+            case 'pause': return '#64748b';
+            case 'completed': return '#6366f1';
+            default: return '#64748b';
+        }
+    }
+
+    function changeClientStatus(id, newStatus) {
+        let clients = JSON.parse(localStorage.getItem('clients') || '[]');
+        const client = clients.find(c => c.id === id);
+        if (client) {
+            client.status = newStatus;
+            localStorage.setItem('clients', JSON.stringify(clients));
+            loadClients();
+            
+            if (typeof calculateAnalytics === 'function') {
+                calculateAnalytics();
+            }
+        }
+    }
+
+   function newClient() {
+    const name = prompt("Имя клиента:");
+    if (!name) return;
+    
+    const company = prompt("Название компании:");
+    if (!company) return;
+
+    const budget = parseInt(prompt("Бюджет клиента (₽):", "150000")) || 0;
+    const notes = prompt("Задачи:", "");
+
+    let clients = JSON.parse(localStorage.getItem('clients') || '[]');
+    
+    clients.push({
+        id: Date.now(),
+        name: name,
+        company: company,
+        budget: budget,
+        status: 'active',
+        lastContact: new Date().toLocaleDateString('ru-RU'),
+        notes: notes
+    });
+
+    localStorage.setItem('clients', JSON.stringify(clients));
+    loadClients();
+    alert("Клиент успешно добавлен!");
+}
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadClients();
+        document.getElementById('clientSearch').addEventListener('input', loadClients);
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing — Отчёты</title>
+    <link rel="stylesheet" href="assets/css/font.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">Marketing</div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item"><span>📊</span> Дашборд</a>
+                <a href="campaigns.html" class="nav-item"><span>🎯</span> Кампании</a>
+                <a href="analytics.html" class="nav-item"><span>📈</span> Аналитика</a>
+                <a href="clients.html" class="nav-item"><span>👥</span> Клиенты</a>
+                <a href="planner.html" class="nav-item"><span>📅</span> Планировщик</a>
+                <a href="reports.html" class="nav-item active"><span>📑</span> Отчёты</a>
+                <a href="settings.html" class="nav-item"><span>⚙️</span> Настройки</a>
+            </nav>
+
+            <div style="padding: 0 24px; margin-top: auto;">
+                <div class="card" style="padding: 16px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 48px; height: 48px; background: #6366f1; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 26px;">
+    👤
+</div>
+                        <div id="user-name" style="font-weight: 600;">Имя</div>
+                    </div>
+                </div>
+                <button onclick="logout()" style="margin-top: 16px; width: 100%; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 12px; cursor: pointer;">
+                    Выйти из аккаунта
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+    <header class="header">
+        <h1>Отчёты</h1>
+        <div style="display: flex; align-items: center; gap: 12px;">
+            <div class="theme-toggle" id="themeToggle">🌙</div>
+        </div>
+    </header>
+
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+        
+        <div class="card">
+            <h3>Сохранённые отчёты</h3>
+            <div id="reportsList" style="margin-top: 16px; max-height: 600px; overflow-y: auto;">
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 id="currentReportTitle">Новый отчёт</h3>
+            <textarea id="reportEditor" 
+                      style="width:100%; height: 520px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; resize: none; font-family: inherit; font-size: 15px; line-height: 1.6;"
+                      placeholder="Начните писать отчёт или заметки здесь..."></textarea>
+            
+            <div style="margin-top: 16px; display: flex; gap: 12px;">
+                <button onclick="saveCurrentReport()" 
+                        style="padding: 12px 24px; background: var(--primary); color: white; border: none; border-radius: 12px; cursor: pointer;">
+                    💾 Сохранить
+                </button>
+                <button onclick="exportToPDF()" 
+                        style="padding: 12px 24px; background: #22c55e; color: white; border: none; border-radius: 12px; cursor: pointer;">
+                    📄 Экспорт в PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script>
+        function generateReport() {
+            alert("Функция генерации отчёта будет улучшена позже (с использованием jsPDF)");
+        }
+    </script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/auth.js"></script>
+<script>
+    let currentReportId = null;
+
+    function loadReports() {
+    const reports = JSON.parse(localStorage.getItem('reports') || '[]');
+    const container = document.getElementById('reportsList');
+    container.innerHTML = '';
+
+    if (reports.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-light); padding: 20px;">Пока нет сохранённых отчётов</p>';
+        return;
+    }
+
+    reports.forEach(report => {
+        const div = document.createElement('div');
+        div.style.cssText = 'padding: 14px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;';
+        
+        div.innerHTML = `
+            <div style="cursor: pointer; flex: 1;" onclick="openReport(${report.id})">
+                <strong>${report.title}</strong><br>
+                <small style="color: var(--text-light);">${new Date(report.date).toLocaleDateString('ru-RU')}</small>
+            </div>
+            <button onclick="deleteReport(${report.id}); event.stopImmediatePropagation();" 
+                    style="background: #ef4444; color: white; border: none; border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: 13px;">
+                Удалить
+            </button>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function deleteReport(id) {
+    if (!confirm("Удалить этот отчёт?")) return;
+
+    let reports = JSON.parse(localStorage.getItem('reports') || '[]');
+    reports = reports.filter(report => report.id !== id);
+    localStorage.setItem('reports', JSON.stringify(reports));
+
+    if (currentReportId === id) {
+        newReport();
+    }
+
+    loadReports();
+    alert("Отчёт удалён");
+}
+
+    function newReport() {
+        currentReportId = null;
+        document.getElementById('currentReportTitle').textContent = 'Новый отчёт';
+        document.getElementById('reportEditor').value = '';
+    }
+
+    function saveCurrentReport() {
+        const content = document.getElementById('reportEditor').value.trim();
+        if (!content) {
+            alert("Напишите что-нибудь перед сохранением");
+            return;
+        }
+
+        let reports = JSON.parse(localStorage.getItem('reports') || '[]');
+        const title = content.substring(0, 50) + (content.length > 50 ? '...' : '');
+
+        if (currentReportId) {
+            const report = reports.find(r => r.id === currentReportId);
+            if (report) {
+                report.content = content;
+                report.title = title;
+                report.date = new Date().toISOString();
+            }
+        } else {
+            reports.push({
+                id: Date.now(),
+                title: title,
+                content: content,
+                date: new Date().toISOString()
+            });
+        }
+
+        localStorage.setItem('reports', JSON.stringify(reports));
+        alert("Отчёт сохранён!");
+        loadReports();
+    }
+
+    function openReport(id) {
+        const reports = JSON.parse(localStorage.getItem('reports') || '[]');
+        const report = reports.find(r => r.id === id);
+        if (report) {
+            currentReportId = id;
+            document.getElementById('currentReportTitle').textContent = report.title;
+            document.getElementById('reportEditor').value = report.content;
+        }
+    }
+
+    function exportToPDF() {
+        const content = document.getElementById('reportEditor').value.trim();
+        if (!content) {
+            alert("Нечего экспортировать");
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFont("helvetica");
+        doc.setFontSize(16);
+        doc.text("Отчёт AdVision", 20, 20);
+        
+        doc.setFontSize(12);
+        const splitText = doc.splitTextToSize(content, 170);
+        doc.text(splitText, 20, 40);
+        
+        doc.save("report.pdf");
+    }
+
+    document.addEventListener('DOMContentLoaded', loadReports);
+</script>
+</body>
+</html>

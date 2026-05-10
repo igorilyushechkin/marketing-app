@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing — Вход</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <h1>Marketing</h1>
+            <p>Войдите в аккаунт агентства</p>
+            
+            <form id="loginForm">
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="password" id="password" placeholder="Пароль" required>
+                <a href="#" onclick="forgotPassword()" style="display:block; text-align:right; margin-bottom:16px; color:var(--primary);">
+    Забыли пароль?
+</a>
+                <button type="submit">Войти</button>
+            </form>
+
+            <p>Нет аккаунта? <a href="register.html">Зарегистрироваться</a></p>
+        </div>
+    </div>
+
+<script src="assets/js/auth.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('loginForm');
+        if (form) {
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value.trim();
+                const password = document.getElementById('password').value.trim();
+
+                if (!email || !password) {
+                    alert('Введите email и пароль');
+                    return;
+                }
+
+                if (Auth.login(email, password)) {
+                    window.location.href = 'index.html';
+                } else {
+                    alert('Неверный email или пароль');
+                }
+            });
+        }
+    });
+</script>
+
+<script src="assets/js/auth.js"></script>
+<script>
+    function forgotPassword() {
+        const email = prompt("Введите ваш email для сброса пароля:");
+        if (!email) return;
+
+        const users = Auth.getUsers ? Auth.getUsers() : [];
+        const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+        if (!user) {
+            alert("Пользователь с таким email не найден");
+            return;
+        }
+
+        const code = Math.floor(100000 + Math.random() * 900000); // 6-значный код
+        localStorage.setItem('resetCode', code);
+        localStorage.setItem('resetEmail', email);
+
+        alert(`Код сброса отправлен на ${email}\n\nКод: ${code} (симуляция)`);
+
+        const enteredCode = prompt("Введите 6-значный код из письма:");
+        if (enteredCode && parseInt(enteredCode) === code) {
+            const newPassword = prompt("Введите новый пароль:");
+            if (newPassword) {
+                // Обновляем пароль
+                const updatedUsers = users.map(u => {
+                    if (u.email.toLowerCase() === email.toLowerCase()) {
+                        u.password = newPassword;
+                    }
+                    return u;
+                });
+                localStorage.setItem('registeredUsers', JSON.stringify(updatedUsers));
+                alert("Пароль успешно изменён!");
+            }
+        } else {
+            alert("Неверный код");
+        }
+    }
+</script>
+</body>
+</html>

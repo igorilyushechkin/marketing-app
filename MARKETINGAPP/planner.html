@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketing — Планировщик</title>
+    <link rel="stylesheet" href="assets/css/font.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">Marketing</div>
+            <nav class="nav-menu">
+                <a href="index.html" class="nav-item"><span>📊</span> Дашборд</a>
+                <a href="campaigns.html" class="nav-item"><span>🎯</span> Кампании</a>
+                <a href="analytics.html" class="nav-item"><span>📈</span> Аналитика</a>
+                <a href="clients.html" class="nav-item"><span>👥</span> Клиенты</a>
+                <a href="planner.html" class="nav-item active"><span>📅</span> Планировщик</a>
+                <a href="reports.html" class="nav-item"><span>📑</span> Отчёты</a>
+                <a href="settings.html" class="nav-item"><span>⚙️</span> Настройки</a>
+            </nav>
+
+            <div style="padding: 0 24px; margin-top: auto;">
+                <div class="card" style="padding: 16px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="width: 48px; height: 48px; background: #6366f1; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center; font-size: 26px;">
+    👤
+</div>
+                        <div id="user-name" style="font-weight: 600;">Пользователь</div>
+                    </div>
+                </div>
+                <button onclick="logout()" style="margin-top: 16px; width: 100%; padding: 12px; background: #ef4444; color: white; border: none; border-radius: 12px; cursor: pointer;">
+                    Выйти из аккаунта
+                </button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="header">
+                <h1>Планировщик</h1>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="theme-toggle" id="themeToggle">🌙</div>
+                </div>
+            </header>
+
+            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+                
+                <div class="card">
+                    <h3>Мои задачи</h3>
+                    <div id="tasksList" style="margin-top: 16px; max-height: 650px; overflow-y: auto;">
+                    </div>
+                </div>
+
+<div class="card">
+    <h3 id="currentTaskTitle">Новая задача</h3>
+    
+    <label style="display:block; margin: 12px 0 6px; color:var(--text-light);">Название задачи</label>
+    <input type="text" id="taskTitle" style="width:100%; padding:12px; border:1px solid var(--border); border-radius:12px; margin-bottom:16px;">
+
+    <label style="display:block; margin: 12px 0 6px; color:var(--text-light);">Срок выполнения</label>
+    <input type="date" id="taskDeadline" style="width:100%; padding:12px; border:1px solid var(--border); border-radius:12px; margin-bottom:16px;">
+
+    <label style="display:block; margin: 12px 0 6px; color:var(--text-light);">Описание задачи</label>
+    <textarea id="taskDescription" 
+              style="width:100%; height: 180px; padding: 14px; border:1px solid var(--border); border-radius:12px; resize: vertical; font-family: inherit;"
+              placeholder="Что именно нужно сделать..."></textarea>
+
+    <div style="margin-top: 20px;">
+        <button onclick="saveTask()" 
+                style="padding:12px 28px; background:var(--primary); color:white; border:none; border-radius:12px; cursor:pointer;">
+            💾 Сохранить задачу
+        </button>
+    </div>
+</div>
+        </main>
+    </div>
+
+    <script src="assets/js/main.js"></script>
+    <script src="assets/js/main.js"></script>
+<script src="assets/js/auth.js"></script>
+<script>
+    let currentTaskId = null;
+
+    function loadTasks() {
+        const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        const container = document.getElementById('tasksList');
+        container.innerHTML = '';
+
+        if (tasks.length === 0) {
+            container.innerHTML = '<p style="color: var(--text-light); padding: 20px;">Пока нет задач</p>';
+            return;
+        }
+
+        tasks.forEach(task => {
+            const daysLeft = task.completed ? 0 : Math.ceil((new Date(task.deadline) - new Date()) / (1000*60*60*24));
+            const div = document.createElement('div');
+            div.style.cssText = `padding: 16px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 12px; cursor: pointer;`;
+
+            if (task.completed) {
+                div.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="text-decoration: line-through; color: #22c55e;">${task.title}</strong><br>
+                            <small style="color: #22c55e; font-weight: 600;">✅ Задача выполнена</small>
+                        </div>
+                        <button onclick="deleteTask(${task.id}); event.stopImmediatePropagation();" 
+                                style="background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;">
+                            Удалить
+                        </button>
+                    </div>
+                `;
+            } else {
+                div.innerHTML = `
+                    <div onclick="openTask(${task.id})">
+                        <strong>${task.title}</strong><br>
+                        <small style="color: var(--text-light);">До: ${new Date(task.deadline).toLocaleDateString('ru-RU')}</small>
+                        <div style="margin-top: 8px; font-size: 13px; color: ${daysLeft < 0 ? '#ef4444' : daysLeft <= 3 ? '#eab308' : '#22c55e'}">
+                            ${daysLeft > 0 ? `Осталось ${daysLeft} дней` : 'Просрочено'}
+                        </div>
+                    </div>
+                    <button onclick="completeTask(${task.id}); event.stopImmediatePropagation();" 
+                            style="margin-top: 12px; background: #22c55e; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-size: 13px; cursor: pointer; width: 100%;">
+                        ✓ Выполнено
+                    </button>
+                `;
+            }
+            container.appendChild(div);
+        });
+    }
+
+    function newTask() {
+        currentTaskId = null;
+        document.getElementById('currentTaskTitle').textContent = 'Новая задача';
+        document.getElementById('taskTitle').value = '';
+        document.getElementById('taskDeadline').value = '';
+        document.getElementById('taskDescription').value = '';
+    }
+
+    function saveTask() {
+        const title = document.getElementById('taskTitle').value.trim();
+        const deadline = document.getElementById('taskDeadline').value;
+        const description = document.getElementById('taskDescription').value.trim();
+
+        if (!title || !deadline) {
+            alert("Название и срок выполнения обязательны");
+            return;
+        }
+
+        let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+
+        if (currentTaskId) {
+            const task = tasks.find(t => t.id === currentTaskId);
+            if (task) {
+                task.title = title;
+                task.deadline = deadline;
+                task.description = description;
+            }
+        } else {
+            tasks.push({
+                id: Date.now(),
+                title: title,
+                deadline: deadline,
+                description: description || "",
+                completed: false
+            });
+        }
+
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        alert("Задача сохранена!");
+        loadTasks();
+    }
+
+    function openTask(id) {
+        const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        const task = tasks.find(t => t.id === id);
+        if (task && !task.completed) {
+            currentTaskId = id;
+            document.getElementById('currentTaskTitle').textContent = task.title;
+            document.getElementById('taskTitle').value = task.title;
+            document.getElementById('taskDeadline').value = task.deadline;
+            document.getElementById('taskDescription').value = task.description || '';
+        }
+    }
+
+    function completeTask(id) {
+        let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        const task = tasks.find(t => t.id === id);
+        if (task) {
+            task.completed = true;
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            loadTasks();
+        }
+    }
+
+    function deleteTask(id) {
+        if (!confirm("Удалить задачу?")) return;
+        let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
+        tasks = tasks.filter(t => t.id !== id);
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+        loadTasks();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadTasks);
+</script>
+</body>
+</html>
